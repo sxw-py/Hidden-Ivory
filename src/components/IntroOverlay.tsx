@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 
 export default function IntroOverlay() {
-  const alreadySeen = typeof window !== 'undefined' && sessionStorage.getItem('hi_intro_seen') === '1';
+  const [hidden, setHidden] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return sessionStorage.getItem('hi_intro_seen') === '1';
+  });
   const [mounted, setMounted] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const [hidden, setHidden] = useState(alreadySeen);
 
   useEffect(() => {
-    if (alreadySeen) return;
-    sessionStorage.setItem('hi_intro_seen', '1');
+    if (hidden) return;
     setMounted(true);
 
     // Start fading out quickly so the hero isn't blocked on mobile
@@ -18,6 +19,7 @@ export default function IntroOverlay() {
 
     // Completely remove the overlay after the fade transition finishes
     const hideTimer = setTimeout(() => {
+      sessionStorage.setItem('hi_intro_seen', '1');
       setHidden(true);
     }, 450);
 
@@ -25,7 +27,7 @@ export default function IntroOverlay() {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
     };
-  }, [alreadySeen]);
+  }, [hidden]);
 
   if (hidden) return null;
 
