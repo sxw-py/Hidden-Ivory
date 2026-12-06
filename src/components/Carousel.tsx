@@ -1,22 +1,47 @@
 import { useState, useRef, useEffect } from 'react';
+import { getThumbUrl } from '../lib/imageOptimization';
 
 interface CarouselProps { images: string[]; alt: string; }
 
+function getInitialLoadedIndices(total: number): Set<number> {
+  if (total <= 0) return new Set();
+  if (total === 1) return new Set([0]);
+  return new Set([0, 1]);
+}
+
 export default function Carousel({ images, alt }: CarouselProps) {
   const [current, setCurrent] = useState(0);
-  const dragStart = useRef(0);
   const total = images.length;
-  const goTo = (i: number) => setCurrent((i + total) % total);
+  const [loadedIndices, setLoadedIndices] = useState<Set<number>>(() => getInitialLoadedIndices(total));
+  const dragStart = useRef(0);
+  const goTo = (i: number) => {
+    if (total === 0) return;
+    setCurrent((i + total) % total);
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key==='ArrowLeft') goTo(current-1); if (e.key==='ArrowRight') goTo(current+1); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [current]);
+  }, [current, total]);
 
   useEffect(() => {
     setCurrent(0);
+    setLoadedIndices(getInitialLoadedIndices(images.length));
   }, [images]);
+
+  useEffect(() => {
+    if (total <= 0) return;
+    setLoadedIndices(prev => {
+      const next = new Set(prev);
+      next.add(current);
+      if (total > 1) {
+        next.add((current + 1) % total);
+        next.add((current - 1 + total) % total);
+      }
+      return next.size === prev.size ? prev : next;
+    });
+  }, [current, total]);
 
 
 
@@ -30,11 +55,24 @@ export default function Carousel({ images, alt }: CarouselProps) {
         onMouseDown={e => { dragStart.current = e.clientX; }}
         onMouseUp={e => { const d = e.clientX - dragStart.current; if (Math.abs(d)>40) d<0?goTo(current+1):goTo(current-1); }}
       >
-        {images.map((src, i) => (
-          <div key={i} style={{ position:'absolute', inset:0, opacity: i===current?1:0, transition:'opacity 0.5s cubic-bezier(0.16,1,0.3,1)' }}>
-            <img src={src} alt={`${alt} — view ${i+1}`} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} draggable={false} />
-          </div>
-        ))}
+        {images.map((src, i) => {
+          const shouldRender = loadedIndices.has(i) || i === current;
+          return (
+            <div key={i} style={{ position:'absolute', inset:0, opacity: i===current?1:0, transition:'opacity 0.5s cubic-bezier(0.16,1,0.3,1)', pointerEvents: i===current?'auto':'none' }}>
+              {shouldRender && (
+                <img
+                  src={src}
+                  alt={`${alt} — view ${i+1}`}
+                  loading={i === 0 || i === current ? 'eager' : 'lazy'}
+                  decoding="async"
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}
+                  draggable={false}
+                />
+              )}
+            </div>
+          );
+        })}
 
         {/* Arrows */}
         {total > 1 && <>
@@ -62,7 +100,14 @@ export default function Carousel({ images, alt }: CarouselProps) {
           {images.map((src, i) => (
             <button key={i} onClick={() => goTo(i)} aria-label={`View ${i+1}`}
               style={{ flex:1, aspectRatio:'1', position:'relative', cursor:'pointer', border: i===current?'2px solid #e5b876':'2px solid transparent', padding:0, background:'#000000', borderRadius: 8, transition:'border-color 0.3s ease, opacity 0.3s ease', opacity: i===current?1:0.5, overflow:'hidden', maxWidth:80 }}>
-              <img src={src} alt={`${alt} ${i+1}`} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+              <img
+                src={getThumbUrl(src)}
+                alt={`${alt} ${i+1}`}
+                loading="lazy"
+                decoding="async"
+                onError={e => { if (e.currentTarget.src !== src) e.currentTarget.src = src; }}
+                style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }}
+              />
             </button>
           ))}
         </div>

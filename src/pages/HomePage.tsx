@@ -27,21 +27,21 @@ function useIsMobile() {
   return isMobile;
 }
 
+let cachedHeroImg: string | null = null;
+let cachedHeroPromise: Promise<string> | null = null;
+
 export default function HomePage() {
   const isMobile = useIsMobile();
   const { products, loading } = useProducts();
-  const [heroImg, setHeroImg] = useState('/brand_story.png');
+  const [heroImg, setHeroImg] = useState<string | null>(cachedHeroImg);
   useReveal([products]);
-
-let cachedHeroImg: string | null = null;
-let cachedHeroPromise: Promise<string> | null = null;
 
   useEffect(() => {
     if (cachedHeroImg) {
       setHeroImg(cachedHeroImg);
       return;
     }
-    
+
     if (!cachedHeroPromise) {
       cachedHeroPromise = supabase.storage.from('product-images')
         .list('hero', { limit: 1, sortBy: { column: 'created_at', order: 'desc' } })
@@ -51,15 +51,16 @@ let cachedHeroPromise: Promise<string> | null = null;
             cachedHeroImg = publicUrl;
             return publicUrl;
           }
-          return '/brand_story.png';
-        });
+          return '/brand_story.jpg';
+        })
+        .catch(() => '/brand_story.jpg');
     }
 
+    let cancelled = false;
     cachedHeroPromise.then(url => {
-      setHeroImg(url);
-    }).catch(() => {
-      // fallback
+      if (!cancelled) setHeroImg(url);
     });
+    return () => { cancelled = true; };
   }, []);
 
   return (
@@ -78,7 +79,17 @@ let cachedHeroPromise: Promise<string> | null = null;
             </h1>
 
             <div className="reveal reveal-delay-1" style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-              <img src={heroImg} alt="Hidden Ivory Signature Shirt" style={{ maxWidth: '85%', height: 'auto', borderRadius: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }} />
+              {heroImg ? (
+                <img
+                  src={heroImg}
+                  alt="Hidden Ivory Signature Shirt"
+                  decoding="async"
+                  fetchPriority="high"
+                  style={{ maxWidth: '85%', height: 'auto', borderRadius: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}
+                />
+              ) : (
+                <div style={{ width: '85%', maxWidth: 360, aspectRatio: '3/4', borderRadius: 24, background: '#0a0a0a' }} />
+              )}
             </div>
 
             <Link to="/shop" className="btn-gold reveal reveal-delay-2" style={{ alignSelf: 'center', marginTop: '1rem' }}>
@@ -108,7 +119,17 @@ let cachedHeroPromise: Promise<string> | null = null;
             </div>
 
             <div className="reveal reveal-delay-1" style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-              <img src={heroImg} alt="Hidden Ivory Signature Shirt" style={{ maxWidth: '100%', height: 'auto', borderRadius: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }} />
+              {heroImg ? (
+                <img
+                  src={heroImg}
+                  alt="Hidden Ivory Signature Shirt"
+                  decoding="async"
+                  fetchPriority="high"
+                  style={{ maxWidth: '100%', height: 'auto', borderRadius: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}
+                />
+              ) : (
+                <div style={{ width: '100%', maxWidth: 420, aspectRatio: '3/4', borderRadius: 24, background: '#0a0a0a' }} />
+              )}
             </div>
           </div>
         )}
