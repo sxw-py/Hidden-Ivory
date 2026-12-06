@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import IntroOverlay from '../components/IntroOverlay';
 import ProductCard from '../components/ProductCard';
 import { useProducts } from '../lib/useProducts';
-import { supabase } from '../lib/supabase';
+import { getCachedHeroImage, prefetchHeroImage } from '../lib/heroImage';
 import { groupProducts } from '../lib/productGrouping';
 
 function useReveal(deps: unknown[] = []) {
@@ -27,37 +27,21 @@ function useIsMobile() {
   return isMobile;
 }
 
-let cachedHeroImg: string | null = null;
-let cachedHeroPromise: Promise<string> | null = null;
-
 export default function HomePage() {
   const isMobile = useIsMobile();
   const { products, loading } = useProducts();
-  const [heroImg, setHeroImg] = useState<string | null>(cachedHeroImg);
+  const [heroImg, setHeroImg] = useState<string | null>(() => getCachedHeroImage());
   useReveal([products]);
 
   useEffect(() => {
-    if (cachedHeroImg) {
-      setHeroImg(cachedHeroImg);
+    const cached = getCachedHeroImage();
+    if (cached) {
+      setHeroImg(cached);
       return;
     }
 
-    if (!cachedHeroPromise) {
-      cachedHeroPromise = supabase.storage.from('product-images')
-        .list('hero', { limit: 1, sortBy: { column: 'created_at', order: 'desc' } })
-        .then(({ data }) => {
-          if (data && data.length > 0) {
-            const { data: { publicUrl } } = supabase.storage.from('product-images').getPublicUrl(`hero/${data[0].name}`);
-            cachedHeroImg = publicUrl;
-            return publicUrl;
-          }
-          return '/brand_story.webp';
-        })
-        .catch(() => '/brand_story.webp');
-    }
-
     let cancelled = false;
-    cachedHeroPromise.then(url => {
+    prefetchHeroImage().then(url => {
       if (!cancelled) setHeroImg(url);
     });
     return () => { cancelled = true; };
@@ -74,11 +58,11 @@ export default function HomePage() {
 
         {isMobile ? (
           <div style={{ position: 'relative', zIndex: 1, padding: '2rem 1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '2rem' }}>
-            <h1 className="font-blackletter reveal" style={{ fontSize: 'clamp(3rem,12vw,4.5rem)', color: '#e5b876', lineHeight: 1, textTransform: 'lowercase' }}>
+            <h1 className="font-blackletter" style={{ fontSize: 'clamp(3rem,12vw,4.5rem)', color: '#e5b876', lineHeight: 1, textTransform: 'lowercase' }}>
               hidden ivory
             </h1>
 
-            <div className="reveal reveal-delay-1" style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
               <div style={{ width: '85%', maxWidth: 360, aspectRatio: '3/4', borderRadius: 24, overflow: 'hidden', background: '#0a0a0a', boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
                 {heroImg && (
                   <img
@@ -92,13 +76,13 @@ export default function HomePage() {
               </div>
             </div>
 
-            <Link to="/shop" className="btn-gold reveal reveal-delay-2" style={{ alignSelf: 'center', marginTop: '1rem' }}>
+            <Link to="/shop" className="btn-gold" style={{ alignSelf: 'center', marginTop: '1rem' }}>
               <span>Shop the Collection</span>
             </Link>
           </div>
         ) : (
           <div style={{ position: 'relative', zIndex: 1, maxWidth: 1200, margin: '0 auto', padding: '2rem 1.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '4rem', alignItems: 'center' }}>
-            <div className="reveal" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left' }}>
               <h1 className="font-blackletter" style={{ fontSize: 'clamp(3.5rem,8vw,5.5rem)', color: '#e5b876', lineHeight: 1, marginBottom: '0.2rem', textTransform: 'lowercase' }}>
                 hidden ivory
               </h1>
@@ -118,7 +102,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="reveal reveal-delay-1" style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+            <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
               <div style={{ width: '100%', maxWidth: 420, aspectRatio: '3/4', borderRadius: 24, overflow: 'hidden', background: '#0a0a0a', boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
                 {heroImg && (
                   <img

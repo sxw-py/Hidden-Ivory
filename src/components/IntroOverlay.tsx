@@ -1,37 +1,36 @@
 import { useState, useEffect } from 'react';
 
 export default function IntroOverlay() {
+  const alreadySeen = typeof window !== 'undefined' && sessionStorage.getItem('hi_intro_seen') === '1';
   const [mounted, setMounted] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [hidden, setHidden] = useState(alreadySeen);
 
   useEffect(() => {
+    if (alreadySeen) return;
+    sessionStorage.setItem('hi_intro_seen', '1');
     setMounted(true);
-    // Lock scrolling while the overlay is visible
-    document.body.style.overflow = 'hidden';
 
-    // Start fading out the overlay after 0.9 seconds
+    // Start fading out quickly so the hero isn't blocked on mobile
     const fadeTimer = setTimeout(() => {
       setFadingOut(true);
-    }, 900);
+    }, 450);
 
     // Completely remove the overlay after the fade transition finishes
     const hideTimer = setTimeout(() => {
       setHidden(true);
-      document.body.style.overflow = '';
-    }, 1300);
+    }, 700);
 
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
-      document.body.style.overflow = '';
     };
-  }, []);
+  }, [alreadySeen]);
 
   if (hidden) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000', opacity: fadingOut ? 0 : 1, transition: 'opacity 0.4s ease', pointerEvents: fadingOut ? 'none' : 'all' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000', opacity: fadingOut ? 0 : 1, transition: 'opacity 0.25s ease', pointerEvents: 'none' }}>
 
       {/* Grid texture */}
       <div style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(rgba(229,184,118,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(229,184,118,0.05) 1px,transparent 1px)`, backgroundSize: '60px 60px', pointerEvents: 'none' }} />

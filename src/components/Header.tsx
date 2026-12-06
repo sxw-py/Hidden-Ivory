@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { supabase } from '../lib/supabase';
+
+const GoogleSignInOverlay = lazy(() => import('./GoogleSignInOverlay'));
 
 function ToteBagIcon() {
   return (
@@ -35,6 +36,7 @@ export default function Header() {
   const [scrollY, setScrollY] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authMenuOpen, setAuthMenuOpen] = useState(false);
+  const [loadGoogleSignIn, setLoadGoogleSignIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const { user, loading: authLoading, signInWithGoogleCredential, signOut } = useAuth();
   const { items, openDrawer } = useCart();
@@ -66,6 +68,13 @@ export default function Header() {
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  // Load Google Sign-In script lazily after initial render is idle
+  useEffect(() => {
+    if (user || loadGoogleSignIn) return;
+    const timer = window.setTimeout(() => setLoadGoogleSignIn(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [user, loadGoogleSignIn]);
 
   const isScrolled = scrollY > 50;
 
@@ -154,27 +163,29 @@ export default function Header() {
                   </>
                 ) : (
                   // Logged out — show sign-in button
-                  <div style={{ position: 'relative', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div
+                    onMouseEnter={() => setLoadGoogleSignIn(true)}
+                    onFocus={() => setLoadGoogleSignIn(true)}
+                    onPointerDown={() => setLoadGoogleSignIn(true)}
+                    style={{ position: 'relative', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  >
                     {/* The custom button they love */}
                     <button
                       aria-label="Sign in with Google"
                       title="Sign in with Google"
-                      style={{ position: 'absolute', inset: 0, background: 'none', border: 'none', color: '#e5b876', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.3s ease' }}
+                      onClick={() => setLoadGoogleSignIn(true)}
+                      style={{ position: 'absolute', inset: 0, background: 'none', border: 'none', color: '#e5b876', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.3s ease', cursor: 'pointer' }}
                     >
                       <ProfileIcon />
                     </button>
                     {/* The invisible Google button capturing the click */}
-                    <div style={{ position: 'absolute', inset: 0, opacity: 0.001, zIndex: 10, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <GoogleLogin
-                        type="icon"
-                        shape="circle"
-                        size="medium"
-                        onSuccess={(res) => {
-                          if (res.credential) signInWithGoogleCredential(res.credential);
-                        }}
-                        onError={() => console.error('Login Failed')}
-                      />
-                    </div>
+                    {loadGoogleSignIn && (
+                      <div style={{ position: 'absolute', inset: 0, opacity: 0.001, zIndex: 10, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Suspense fallback={null}>
+                          <GoogleSignInOverlay onSuccess={(credential) => signInWithGoogleCredential(credential)} />
+                        </Suspense>
+                      </div>
+                    )}
                   </div>
                 )
               )}
