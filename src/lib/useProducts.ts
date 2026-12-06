@@ -19,6 +19,12 @@ export function mapRow(row: Record<string, unknown>): Product {
   };
 }
 
+declare global {
+  interface Window {
+    __HI_PRODUCTS_PROMISE__?: Promise<Record<string, unknown>[] | null>;
+  }
+}
+
 let globalProductsCache: Product[] | null = null;
 let globalProductsPromise: Promise<Product[]> | null = null;
 
@@ -28,6 +34,15 @@ export function prefetchProducts(force = false): Promise<Product[]> {
   }
   if (!globalProductsPromise || force) {
     globalProductsPromise = (async () => {
+      if (!force && typeof window !== 'undefined' && window.__HI_PRODUCTS_PROMISE__) {
+        const prefetched = await window.__HI_PRODUCTS_PROMISE__;
+        if (Array.isArray(prefetched) && prefetched.length > 0) {
+          const mapped = prefetched.map(mapRow);
+          globalProductsCache = mapped;
+          return mapped;
+        }
+      }
+
       const { data, error } = await supabase
         .from('products')
         .select('*')

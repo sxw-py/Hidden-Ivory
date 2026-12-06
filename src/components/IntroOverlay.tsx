@@ -14,12 +14,12 @@ export default function IntroOverlay() {
     // Start fading out quickly so the hero isn't blocked on mobile
     const fadeTimer = setTimeout(() => {
       setFadingOut(true);
-    }, 450);
+    }, 250);
 
     // Completely remove the overlay after the fade transition finishes
     const hideTimer = setTimeout(() => {
       setHidden(true);
-    }, 700);
+    }, 450);
 
     return () => {
       clearTimeout(fadeTimer);
@@ -30,7 +30,7 @@ export default function IntroOverlay() {
   if (hidden) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000', opacity: fadingOut ? 0 : 1, transition: 'opacity 0.25s ease', pointerEvents: 'none' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000', opacity: fadingOut ? 0 : 1, transition: 'opacity 0.2s ease', pointerEvents: 'none' }}>
 
       {/* Grid texture */}
       <div style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(rgba(229,184,118,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(229,184,118,0.05) 1px,transparent 1px)`, backgroundSize: '60px 60px', pointerEvents: 'none' }} />
