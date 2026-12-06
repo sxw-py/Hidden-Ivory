@@ -15,13 +15,13 @@ export default function IntroOverlay() {
     // Start fading out quickly so the hero isn't blocked on mobile
     const fadeTimer = setTimeout(() => {
       setFadingOut(true);
-    }, 250);
+    }, 900);
 
     // Completely remove the overlay after the fade transition finishes
     const hideTimer = setTimeout(() => {
       sessionStorage.setItem('hi_intro_seen', '1');
       setHidden(true);
-    }, 450);
+    }, 1300);
 
     return () => {
       clearTimeout(fadeTimer);
