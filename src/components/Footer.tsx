@@ -29,7 +29,7 @@ export default function Footer() {
         {/* Brand */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-            <img src="/Logo.png" alt="Hidden Ivory" width={120} height={120} style={{ borderRadius: 2 }} />
+            <img src="/Logo.webp" alt="Hidden Ivory" width={120} height={120} loading="lazy" decoding="async" style={{ borderRadius: 2 }} />
           </Link>
           <p style={{ color: '#ffffff', fontSize: '0.9rem', lineHeight: 1.8, fontFamily: '"Cormorant Garamond",serif', maxWidth: 260 }}>
             Identity lives within the stitch

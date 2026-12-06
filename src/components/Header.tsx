@@ -83,7 +83,7 @@ export default function Header() {
 
           {/* Logo */}
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
-            <img src="/Logo.png" alt="Hidden Ivory" width={100} height={100} style={{ borderRadius: 2 }} />
+            <img src="/Logo.webp" alt="Hidden Ivory" width={100} height={100} decoding="async" style={{ borderRadius: 2 }} />
           </Link>
 
           {/* Desktop nav */}
@@ -207,7 +207,7 @@ export default function Header() {
         {[['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']].map(([v, h]) => (
           <div key={`${v}${h}`} style={{ position: 'absolute', [v]: '2rem', [h]: '2rem', width: 40, height: 40, [`border${v.charAt(0).toUpperCase() + v.slice(1)}`]: '1px solid rgba(229,184,118,0.3)', [`border${h.charAt(0).toUpperCase() + h.slice(1)}`]: '1px solid rgba(229,184,118,0.3)' }} />
         ))}
-        <img src="/Logo.png" alt="Hidden Ivory" width={110} height={110} style={{ borderRadius: 2, marginBottom: '1rem' }} />
+        <img src="/Logo.webp" alt="Hidden Ivory" width={110} height={110} loading="lazy" decoding="async" style={{ borderRadius: 2, marginBottom: '1rem' }} />
         <nav>
           <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }}>
             {NAV_LINKS.map(link => (

@@ -51,9 +51,9 @@ export default function HomePage() {
             cachedHeroImg = publicUrl;
             return publicUrl;
           }
-          return '/brand_story.jpg';
+          return '/brand_story.webp';
         })
-        .catch(() => '/brand_story.jpg');
+        .catch(() => '/brand_story.webp');
     }
 
     let cancelled = false;
@@ -79,17 +79,17 @@ export default function HomePage() {
             </h1>
 
             <div className="reveal reveal-delay-1" style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-              {heroImg ? (
-                <img
-                  src={heroImg}
-                  alt="Hidden Ivory Signature Shirt"
-                  decoding="async"
-                  fetchPriority="high"
-                  style={{ maxWidth: '85%', height: 'auto', borderRadius: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}
-                />
-              ) : (
-                <div style={{ width: '85%', maxWidth: 360, aspectRatio: '3/4', borderRadius: 24, background: '#0a0a0a' }} />
-              )}
+              <div style={{ width: '85%', maxWidth: 360, aspectRatio: '3/4', borderRadius: 24, overflow: 'hidden', background: '#0a0a0a', boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
+                {heroImg && (
+                  <img
+                    src={heroImg}
+                    alt="Hidden Ivory Signature Shirt"
+                    decoding="async"
+                    fetchPriority="high"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                )}
+              </div>
             </div>
 
             <Link to="/shop" className="btn-gold reveal reveal-delay-2" style={{ alignSelf: 'center', marginTop: '1rem' }}>
@@ -119,17 +119,17 @@ export default function HomePage() {
             </div>
 
             <div className="reveal reveal-delay-1" style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-              {heroImg ? (
-                <img
-                  src={heroImg}
-                  alt="Hidden Ivory Signature Shirt"
-                  decoding="async"
-                  fetchPriority="high"
-                  style={{ maxWidth: '100%', height: 'auto', borderRadius: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}
-                />
-              ) : (
-                <div style={{ width: '100%', maxWidth: 420, aspectRatio: '3/4', borderRadius: 24, background: '#0a0a0a' }} />
-              )}
+              <div style={{ width: '100%', maxWidth: 420, aspectRatio: '3/4', borderRadius: 24, overflow: 'hidden', background: '#0a0a0a', boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
+                {heroImg && (
+                  <img
+                    src={heroImg}
+                    alt="Hidden Ivory Signature Shirt"
+                    decoding="async"
+                    fetchPriority="high"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -147,7 +147,14 @@ export default function HomePage() {
           </div>
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '3rem', fontFamily: '"Cormorant SC",serif', fontSize: '0.85rem', letterSpacing: '0.2em', color: '#000000' }}>Loading…</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'clamp(0.75rem, 3vw, 1.5rem)' }}>
+              {[0, 1, 2, 3].map(i => (
+                <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <div style={{ aspectRatio: '3/4', borderRadius: 24, background: 'rgba(0,0,0,0.08)' }} />
+                  <div style={{ height: 48 }} />
+                </div>
+              ))}
+            </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'clamp(0.75rem, 3vw, 1.5rem)' }}>
               {(() => {
