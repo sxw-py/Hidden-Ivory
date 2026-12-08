@@ -45,8 +45,13 @@ export default function ShopPage() {
           </div>
 
           {loading ? (
-            <div style={{ textAlign:'center', padding:'4rem', fontFamily:'"Cormorant SC",serif', fontSize:'0.85rem', letterSpacing:'0.2em', color:'#000000' }}>
-              Loading collection…
+            <div className="product-grid">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
+                <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <div style={{ aspectRatio: '3/4', borderRadius: 24, background: 'rgba(0,0,0,0.08)' }} />
+                  <div style={{ height: 48 }} />
+                </div>
+              ))}
             </div>
           ) : (
             <div className="product-grid">

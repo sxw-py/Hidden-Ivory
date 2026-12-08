@@ -1,5 +1,5 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
 import Header from './components/Header';
@@ -7,24 +7,29 @@ import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import ReturnsPage from './pages/ReturnsPage';
-import ContactPage from './pages/ContactPage';
-import AdminPage from './pages/AdminPage';
-import CheckoutPage from './pages/CheckoutPage';
-import PaymentSuccessPage from './pages/PaymentSuccessPage';
-import PaymentFailurePage from './pages/PaymentFailurePage';
-import ExperiencePage from './pages/ExperiencePage';
+
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const ReturnsPage = lazy(() => import('./pages/ReturnsPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const PaymentSuccessPage = lazy(() => import('./pages/PaymentSuccessPage'));
+const PaymentFailurePage = lazy(() => import('./pages/PaymentFailurePage'));
+const ExperiencePage = lazy(() => import('./pages/ExperiencePage'));
+
+function RouteFallback() {
+  return <div style={{ minHeight: '100vh', background: '#000000' }} />;
+}
 
 export default function App() {
   return (
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-      <BrowserRouter>
-        <AuthProvider>
-          <CartProvider>
-            <Header />
-            <CartDrawer />
-            <main>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <Header />
+          <CartDrawer />
+          <main>
+            <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/shop" element={<ShopPage />} />
@@ -38,11 +43,11 @@ export default function App() {
                 <Route path="/experience" element={<ExperiencePage />} />
                 <Route path="*" element={<HomePage />} />
               </Routes>
-            </main>
-            <Footer />
-          </CartProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </GoogleOAuthProvider>
+            </Suspense>
+          </main>
+          <Footer />
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

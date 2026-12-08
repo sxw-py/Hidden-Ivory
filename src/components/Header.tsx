@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { supabase } from '../lib/supabase';
+
+const GoogleSignInOverlay = lazy(() => import('./GoogleSignInOverlay'));
 
 function ToteBagIcon() {
   return (
@@ -35,6 +36,7 @@ export default function Header() {
   const [scrollY, setScrollY] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authMenuOpen, setAuthMenuOpen] = useState(false);
+  const [loadGoogleSignIn, setLoadGoogleSignIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const { user, loading: authLoading, signInWithGoogleCredential, signOut } = useAuth();
   const { items, openDrawer } = useCart();
@@ -67,6 +69,13 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  // Load Google Sign-In script lazily after initial render is idle
+  useEffect(() => {
+    if (user || loadGoogleSignIn) return;
+    const timer = window.setTimeout(() => setLoadGoogleSignIn(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [user, loadGoogleSignIn]);
+
   const isScrolled = scrollY > 50;
 
   const headerStyle: React.CSSProperties = {
@@ -83,7 +92,7 @@ export default function Header() {
 
           {/* Logo */}
           <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
-            <img src="/Logo.png" alt="Hidden Ivory" width={100} height={100} style={{ borderRadius: 2 }} />
+            <img src="/Logo.webp" alt="Hidden Ivory" width={100} height={100} decoding="async" style={{ borderRadius: 2 }} />
           </Link>
 
           {/* Desktop nav */}
@@ -154,27 +163,29 @@ export default function Header() {
                   </>
                 ) : (
                   // Logged out — show sign-in button
-                  <div style={{ position: 'relative', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div
+                    onMouseEnter={() => setLoadGoogleSignIn(true)}
+                    onFocus={() => setLoadGoogleSignIn(true)}
+                    onPointerDown={() => setLoadGoogleSignIn(true)}
+                    style={{ position: 'relative', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  >
                     {/* The custom button they love */}
                     <button
                       aria-label="Sign in with Google"
                       title="Sign in with Google"
-                      style={{ position: 'absolute', inset: 0, background: 'none', border: 'none', color: '#e5b876', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.3s ease' }}
+                      onClick={() => setLoadGoogleSignIn(true)}
+                      style={{ position: 'absolute', inset: 0, background: 'none', border: 'none', color: '#e5b876', padding: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.3s ease', cursor: 'pointer' }}
                     >
                       <ProfileIcon />
                     </button>
                     {/* The invisible Google button capturing the click */}
-                    <div style={{ position: 'absolute', inset: 0, opacity: 0.001, zIndex: 10, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <GoogleLogin
-                        type="icon"
-                        shape="circle"
-                        size="medium"
-                        onSuccess={(res) => {
-                          if (res.credential) signInWithGoogleCredential(res.credential);
-                        }}
-                        onError={() => console.error('Login Failed')}
-                      />
-                    </div>
+                    {loadGoogleSignIn && (
+                      <div style={{ position: 'absolute', inset: 0, opacity: 0.001, zIndex: 10, cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Suspense fallback={null}>
+                          <GoogleSignInOverlay onSuccess={(credential) => signInWithGoogleCredential(credential)} />
+                        </Suspense>
+                      </div>
+                    )}
                   </div>
                 )
               )}
@@ -207,7 +218,7 @@ export default function Header() {
         {[['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']].map(([v, h]) => (
           <div key={`${v}${h}`} style={{ position: 'absolute', [v]: '2rem', [h]: '2rem', width: 40, height: 40, [`border${v.charAt(0).toUpperCase() + v.slice(1)}`]: '1px solid rgba(229,184,118,0.3)', [`border${h.charAt(0).toUpperCase() + h.slice(1)}`]: '1px solid rgba(229,184,118,0.3)' }} />
         ))}
-        <img src="/Logo.png" alt="Hidden Ivory" width={110} height={110} style={{ borderRadius: 2, marginBottom: '1rem' }} />
+        <img src="/Logo.webp" alt="Hidden Ivory" width={110} height={110} loading="lazy" decoding="async" style={{ borderRadius: 2, marginBottom: '1rem' }} />
         <nav>
           <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }}>
             {NAV_LINKS.map(link => (

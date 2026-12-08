@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '../lib/products';
 import type { ProductGroup } from '../lib/productGrouping';
+import { getThumbUrl } from '../lib/imageOptimization';
 
 interface ProductCardProps {
   product: Product;
@@ -16,13 +17,21 @@ export default function ProductCard({ product, group, priority = false }: Produc
   const currentProduct = hasVariants && group ? group.variants[activeIdx].product : product;
   const displayName = hasVariants && group ? group.baseName : product.name;
 
+  const mainSrc = currentProduct.images[0] || '/placeholder-products.png';
+  const thumbSrc = getThumbUrl(mainSrc);
+
   return (
     <Link to={`/shop/${currentProduct.id}`} className="product-card">
       <div className="card-image">
         <img
-          src={currentProduct.images[0]}
+          src={thumbSrc}
           alt={displayName}
           loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
+          onError={e => {
+            if (e.currentTarget.src !== mainSrc) e.currentTarget.src = mainSrc;
+          }}
         />
         <div className="card-overlay" />
         <div className="card-view-label">View Item</div>
